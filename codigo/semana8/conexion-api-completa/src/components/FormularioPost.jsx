@@ -45,13 +45,13 @@ function FormularioPost() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const manejarEnvio = async (e) => {
+  // FUNCIÓN MODIFICADA: ACEPTA 'action' para controlar la navegación
+  const manejarEnvio = async (e, action) => { 
     e.preventDefault();
     
     const url = isEditing 
       ? `/api/posts/${id}` 
-      : '/api/posts${id}';
-    // const url = `/api/posts${isEditing ? `/${id}` : ''}`;
+      : '/api/posts'; // Endpoint para crear
     const method = isEditing ? 'PUT' : 'POST';
 
     try {
@@ -71,8 +71,16 @@ function FormularioPost() {
       const datos = await respuesta.json();
       console.log(`Post ${isEditing ? 'actualizado' : 'creado'}:`, datos);
       
-      // Redirigir a la lista de posts
-      navigate('/');
+      // LÓGICA DE NAVEGACIÓN BASADA EN EL BOTÓN PRESIONADO
+      if (action === 'back') {
+        // Opción: "Actualizar y Regresar a Listado" (o "Crear")
+        navigate('/');
+      } else if (action === 'continue') {
+        // Opción: "Actualizar y Continuar Editando"
+        // Opcional: podrías poner aquí un mensaje de confirmación (toast)
+        console.log("Post actualizado. Continuando edición."); 
+      }
+      
     } catch (error) {
       console.error('Error:', error);
       setError(error.message);
@@ -100,7 +108,12 @@ function FormularioPost() {
         </div>
       )}
 
-      <form onSubmit={manejarEnvio} className="formulario-post">
+      {/* Se usa una función anónima en onSubmit para evitar el envío automático del formulario 
+          y permitir que el onClick de los botones maneje la acción con el parámetro 'action'. 
+          En el caso de 'Crear', si el usuario pulsa Enter, la acción por defecto es 'back'.
+      */}
+      <form onSubmit={(e) => isEditing ? e.preventDefault() : manejarEnvio(e, 'back')} className="formulario-post">
+        
         <div className="form-group">
           <label htmlFor="title">Título:</label>
           <input
@@ -142,17 +155,50 @@ function FormularioPost() {
         </div>
         
         <div className="form-actions">
-          <button 
-            type="submit" 
-            className="btn-primary"
-            disabled={cargando}
-          >
-            {cargando ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear')}
-          </button>
+          {isEditing ? (
+            <>
+              {/* Botón 1: Actualizar y Continuar Editando */}
+              <button 
+                type="submit" 
+                className="btn-primary"
+                disabled={cargando}
+                // Llama a manejarEnvio y pasa 'continue'
+                onClick={(e) => manejarEnvio(e, 'continue')} 
+              >
+                {cargando ? 'Guardando...' : 'Actualizar y Continuar Editando'}
+              </button>
+
+              {/* Botón 2: Actualizar y Regresar a Listado */}
+              <button 
+                type="submit" 
+                className="btn-success" // Usé btn-success por distinción visual
+                disabled={cargando}
+                // Llama a manejarEnvio y pasa 'back'
+                onClick={(e) => manejarEnvio(e, 'back')} 
+                style={{ marginLeft: '10px' }}
+              >
+                {cargando ? 'Guardando...' : 'Actualizar y Regresar a Listado'}
+              </button>
+            </>
+          ) : (
+            // Opción para CREAR (solo un botón que lleva de vuelta al listado)
+            <button 
+              type="submit" 
+              className="btn-primary"
+              disabled={cargando}
+              // Para crear, la acción por defecto es 'back'
+              onClick={(e) => manejarEnvio(e, 'back')} 
+            >
+              {cargando ? 'Guardando...' : 'Crear Post'}
+            </button>
+          )}
+          
+          {/* Botón Cancelar (se mantiene igual) */}
           <button
             type="button"
             onClick={() => navigate(-1)}
             className="btn-secondary"
+            style={!isEditing ? { marginLeft: '10px' } : {}}
           >
             Cancelar
           </button>

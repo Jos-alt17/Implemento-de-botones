@@ -29,6 +29,12 @@
       "body": "Contenido de prueba a ser editado con el siguiente cambio:\n<br />\n- Item 1\n- Item 2",
       "userId": 1,
       "id": "935a"
+    },
+    {
+      "id": "5d6f",
+      "title": "mas prueba",
+      "body": "se puede editar",
+      "userId": 1
     }
   ],
   "users": [
